@@ -2,6 +2,12 @@
 
 source "${HOME}/dotfiles/setup/util.zsh"
 
+# macOS以外（CI等）ではこのステップをスキップ
+if ! util::is_mac; then
+  util::info "macOS以外の環境のため、React Native環境のセットアップをスキップします。"
+  return 0 2>/dev/null || exit 0
+fi
+
 util::info "React Native開発環境のセットアップを開始します..."
 
 # Homebrew関連の確認

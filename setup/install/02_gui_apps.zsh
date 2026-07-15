@@ -2,6 +2,12 @@
 
 source "${HOME}/dotfiles/setup/util.zsh"
 
+# macOS以外（CI等）ではこのステップをスキップ
+if ! util::is_mac; then
+  util::info "macOS以外の環境のため、GUIアプリケーションのインストールをスキップします。"
+  return 0 2>/dev/null || exit 0
+fi
+
 util::info "GUIアプリケーションのインストールを開始します..."
 
 # Xcodeのチェックと同様に警告だけ表示

@@ -9,11 +9,11 @@ source ${DOTFILES_DIR}/setup/util.zsh
 #----------------------------------------------------------
 if [[ ! -e ${DOTFILES_DIR} ]]; then
   git clone --recursive https://github.com/motoshifurugen/dotfiles.git ${DOTFILES_DIR}
-elif [[ -d ${DOTFILES_DIR}/.git ]]; then
-  # gitリポジトリの場合のみ更新（ローカルコピーのときはスキップ）
+elif [[ -d ${DOTFILES_DIR}/.git ]] && ! util::is_ci; then
+  # gitリポジトリの場合のみ更新（ローカルコピー/CIのときはスキップ）
   (cd ${DOTFILES_DIR} && git pull)
 else
-  util::info "${DOTFILES_DIR} はgitリポジトリではないため、更新をスキップします。"
+  util::info "${DOTFILES_DIR} の更新をスキップします（非gitまたはCI環境）。"
 fi
 
 cd ${DOTFILES_DIR}

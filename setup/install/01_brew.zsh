@@ -2,6 +2,12 @@
 
 source "${HOME}/dotfiles/setup/util.zsh"
 
+# macOS以外（CI等）ではこのステップをスキップ
+if ! util::is_mac; then
+  util::info "macOS以外の環境のため、Brewのセットアップをスキップします。"
+  return 0 2>/dev/null || exit 0
+fi
+
 util::info "Brewのセットアップを開始します..."
 
 export HOMEBREW_NO_AUTO_UPDATE=1
