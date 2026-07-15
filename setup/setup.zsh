@@ -9,41 +9,56 @@ source ${DOTFILES_DIR}/setup/util.zsh
 #----------------------------------------------------------
 if [[ ! -e ${DOTFILES_DIR} ]]; then
   git clone --recursive https://github.com/motoshifurugen/dotfiles.git ${DOTFILES_DIR}
-else
+elif [[ -d ${DOTFILES_DIR}/.git ]]; then
+  # gitリポジトリの場合のみ更新（ローカルコピーのときはスキップ）
   (cd ${DOTFILES_DIR} && git pull)
+else
+  util::info "${DOTFILES_DIR} はgitリポジトリではないため、更新をスキップします。"
 fi
 
 cd ${DOTFILES_DIR}
 
 #----------------------------------------------------------
 # Create symbolic links for dotfiles
+#
+# 注意: 明示的にリンク対象を指定する。
+#   - 以前のglob方式は .config/.zshrc 等のドットファイルにマッチせず、
+#     代わりに git/ にマッチして ~/.git という危険なリンクを作っていた。
 #----------------------------------------------------------
-for name in *; do
-  if [[ ${name} != 'setup' ]] && [[ ${name} != 'config' ]] && [[ ${name} != 'vscode' ]] && [[ ${name} != 'README.md' ]]; then
-    if [[ -L ${HOME}/.${name} ]]; then
-      unlink ${HOME}/.${name}
-    fi
-    ln -sfv ${PWD}/${name} ${HOME}/.${name}
-  fi
-done
 
-if [[ ! -d ${HOME}/.config ]]; then
-  mkdir ${HOME}/.config
+# .zshrc は「実ファイル」として残し、リポジトリの設定を source する形にする。
+# （install スクリプトが ~/.zshrc に環境変数などを追記するため、
+#   リポジトリ本体を symlink にすると追記がリポジトリを汚染してしまう）
+ZSHRC="${HOME}/.zshrc"
+SOURCE_LINE="[ -f \"${DOTFILES_DIR}/.zshrc\" ] && source \"${DOTFILES_DIR}/.zshrc\""
+if [[ -L ${ZSHRC} ]]; then
+  # 旧セットアップで symlink になっていた場合は実ファイルに戻す
+  unlink ${ZSHRC}
+fi
+touch ${ZSHRC}
+if ! grep -qF "${DOTFILES_DIR}/.zshrc" "${ZSHRC}"; then
+  echo "" >> ${ZSHRC}
+  echo "# dotfiles設定を読み込む" >> ${ZSHRC}
+  echo "${SOURCE_LINE}" >> ${ZSHRC}
+  util::info "~/.zshrc に dotfiles の読み込み設定を追加しました。"
 fi
 
-cd .config
-
-for name in *; do
-  if [[ ! $name =~ ^(setup|.config|vscode|README\.md|git)$ ]]; then
-    # 適切なディレクトリにシンボリックリンクを作成
-    if [[ ! -d ${HOME}/.config/${name%/*} ]]; then
-      mkdir -p ${HOME}/.config/${name%/*}
-    fi
-    ln -sf ${PWD}/$name ${HOME}/.config/$name
+# ~/.config 配下の設定ファイルをリンク（starship.toml など）
+if [[ ! -d ${HOME}/.config ]]; then
+  mkdir -p ${HOME}/.config
+fi
+for src in ${DOTFILES_DIR}/.config/*; do
+  [[ -e ${src} ]] || continue
+  name=${src:t}   # basename
+  dst=${HOME}/.config/${name}
+  if [[ -L ${dst} ]]; then
+    unlink ${dst}
+  elif [[ -e ${dst} ]]; then
+    mv ${dst} ${dst}.bak
+    util::info "既存の ~/.config/${name} を ${name}.bak にバックアップしました。"
   fi
+  ln -sfv ${src} ${dst}
 done
-
-cd ..
 
 #----------------------------------------------------------
 # Run installation scripts

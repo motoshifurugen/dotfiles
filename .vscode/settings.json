@@ -49,16 +49,16 @@
   //----------------------------------------------------------
   // MCP Settings
   //----------------------------------------------------------
-  "mcp": {
-    "inputs": [],
-    "servers": {
-      "playwright": {
-        "command": "node",
-        "args": [
-          "/Users/cocoa_hearts/.local/share/mise/installs/node/20.12.2/lib/node_modules/@executeautomation/playwright-mcp-server/dist/index.js"
-        ]
-      }
-    }
-  },
+  // 注意: 以前は playwright MCP のパスが別ユーザー環境
+  //       (/Users/cocoa_hearts/.local/share/mise/...) にハードコードされており
+  //       この環境では動作しないため削除した。必要になったら npx 経由で追加する:
+  //   "mcp": {
+  //     "servers": {
+  //       "playwright": {
+  //         "command": "npx",
+  //         "args": ["-y", "@executeautomation/playwright-mcp-server"]
+  //       }
+  //     }
+  //   }
   "chat.agent.enabled": true
 }

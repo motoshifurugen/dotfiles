@@ -14,6 +14,28 @@ if ! xcode-select -p &> /dev/null; then
     exit 1
 fi
 
+# Install Homebrew if missing (original script assumed brew was already present)
+if ! util::has "brew"; then
+    util::info "Homebrewが見つかりません。インストールします..."
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    # Apple Silicon / Intel の両方でPATHを通す
+    if [[ -x /opt/homebrew/bin/brew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [[ -x /usr/local/bin/brew ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+fi
+
+if ! util::has "brew"; then
+    util::error "Homebrewのインストールに失敗しました。手動で導入してから再実行してください。"
+    exit 1
+fi
+
+# ~/.zshrc に brew の PATH 設定を追記（Apple Silicon）
+if [[ -x /opt/homebrew/bin/brew ]] && ! grep -q "brew shellenv" "${HOME}/.zshrc" 2>/dev/null; then
+    echo -e "\n# Homebrew\neval \"\$(/opt/homebrew/bin/brew shellenv)\"" >> "${HOME}/.zshrc"
+fi
+
 # Check Xcode version if installed but only display warning without asking
 if [ -d "/Applications/Xcode.app" ]; then
     xcode_version=$(defaults read /Applications/Xcode.app/Contents/Info.plist CFBundleShortVersionString 2>/dev/null || echo "0")
