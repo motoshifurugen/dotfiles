@@ -15,7 +15,7 @@ RUNCAT_APP_ID=6757801838   # App Store: RunCat Neo（要 macOS 26以上）
 #----------------------------------------------------------
 # RunCat Neo 本体（App Store経由）
 #----------------------------------------------------------
-if [[ -d "/Applications/RunCat Neo.app" ]]; then
+if [[ -d "/Applications/RunCatNeo.app" ]]; then
   util::info "RunCat Neo は既にインストールされています。"
 elif util::has "mas"; then
   util::info "App Store から RunCat Neo をインストールします（sudo/サインインが必要な場合があります）..."
