@@ -68,6 +68,8 @@ formulas=(
     uv           # Python package manager
     tmux         # Terminal multiplexer
     openssl@3    # OpenSSL (newer version, replacing openssl@1.1)
+    mas          # Mac App Store CLI（App Store配布アプリのインストール用）
+    gh           # GitHub CLI（認証・PR操作）
 )
 
 # Install Nerd Fonts

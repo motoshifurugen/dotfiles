@@ -25,7 +25,7 @@ casks=(
     google-chrome    # Web browser
     visual-studio-code  # Code editor
     cursor          # AI-powered code editor
-    docker          # Container management tool
+    docker-desktop  # Container management tool（旧cask名 docker から改称）
     slack          # Communication tool
     zoom           # Video conferencing tool
     notion         # Note-taking app
@@ -33,6 +33,8 @@ casks=(
     1password      # Password manager
     claude         # AI assistant
     flux           # Screen color temperature adjuster
+    tailscale      # Mesh VPN (WireGuardベース)
+    gyazo          # スクリーンショット/スクリーン録画ツール
 )
 
 brew upgrade || true
@@ -50,7 +52,7 @@ for cask in "${casks[@]}"; do
         "cursor")
             app_name="Cursor"
             ;;
-        "docker")
+        "docker-desktop")
             app_name="Docker"
             ;;
         "slack")
@@ -73,6 +75,12 @@ for cask in "${casks[@]}"; do
             ;;
         "flux")
             app_name="Flux"
+            ;;
+        "tailscale")
+            app_name="Tailscale"
+            ;;
+        "gyazo")
+            app_name="Gyazo"
             ;;
         *)
             # デフォルトはcask名をそのまま使用
