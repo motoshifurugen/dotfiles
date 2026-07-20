@@ -62,6 +62,31 @@ util::is_mac() {
   return $?
 }
 
+# Homebrew prefix が現在のユーザーで書き込み可能か
+# （会社Mac等でHomebrewが別ユーザー所有だと install/upgrade が全滅するため事前判定する）
+util::brew_writable() {
+  local prefix
+  prefix=$(brew --prefix 2>/dev/null) || return 1
+  [[ -w "$prefix" ]] || return 1
+  # locksディレクトリが存在して書き込めない場合もNG（ダウンロードロックで失敗する）
+  if [[ -e "$prefix/var/homebrew/locks" && ! -w "$prefix/var/homebrew/locks" ]]; then
+    return 1
+  fi
+  return 0
+}
+
+# Homebrewへの変更系コマンドを安全に実行する。
+# prefixが書き込み不可なら実行せずwarnして失敗を返す（エラーの壁を出さない）。
+util::brew_mutate() {
+  if util::brew_writable; then
+    "$@"
+  else
+    util::warning "Homebrew ($(brew --prefix)) が現在のユーザーで書き込めないためスキップ: $*"
+    util::warning "  解消するには管理者権限で: sudo chown -R $(whoami) $(brew --prefix)"
+    return 1
+  fi
+}
+
 # Check if file exists
 util::file_exists() {
   [[ -f "$1" ]]

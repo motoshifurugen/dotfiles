@@ -37,7 +37,7 @@ casks=(
     gyazo          # スクリーンショット/スクリーン録画ツール
 )
 
-brew upgrade || true
+# 注意: 一括 `brew upgrade` は行わない（01_brew.zsh と同じ理由。更新は手動で）
 
 for cask in "${casks[@]}"; do
     # アプリケーション名をcask名から推測（大文字に変換して空白を追加）
@@ -93,7 +93,7 @@ for cask in "${casks[@]}"; do
         util::info "「${app_name}」は既にインストールされています。スキップします。"
     else
         util::info "「${app_name}」をインストールします..."
-        brew install --cask "${cask}" || util::info "「${cask}」のインストールに失敗しました。続行します..."
+        util::brew_mutate brew install --cask "${cask}" || util::info "「${cask}」のインストールに失敗しました。続行します..."
     fi
 done
 
