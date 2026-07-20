@@ -55,6 +55,12 @@ if [[ -f "$EXTENSIONS_FILE" ]]; then
   done < "$EXTENSIONS_FILE"
 fi
 
+# Cursor(OpenVSX)には存在しないMS専有拡張。試すだけ無駄なので最初からスキップ（❌ノイズ防止）
+cursor_unavailable=(
+  dgeibi.alias-tool           # OpenVSXに未登録
+  ms-vsliveshare.vsliveshare  # Microsoft専有ライセンスでOpenVSXに無い
+)
+
 if [[ ${#extensions[@]} -gt 0 && -z "$SKIP_EXTENSIONS" ]]; then
   util::info "Cursorに拡張機能をインストールしています...\n"
   installed_extensions=$("$CURSOR_BIN" --list-extensions 2>/dev/null || echo "")
@@ -63,6 +69,11 @@ if [[ ${#extensions[@]} -gt 0 && -z "$SKIP_EXTENSIONS" ]]; then
   for extension in "${extensions[@]}"; do
     extension_lower=$(echo "$extension" | tr '[:upper:]' '[:lower:]')
     installed_lower=$(echo "$installed_extensions" | tr '[:upper:]' '[:lower:]')
+
+    if (( ${cursor_unavailable[(Ie)$extension]} )); then
+      util::info "⏭️ ${extension} は Cursor のマーケットプレイスに無いためスキップします。"
+      ((skip_count++)); continue
+    fi
 
     if echo "$installed_lower" | grep -q "^${extension_lower}$"; then
       util::info "⏭️ ${extension} は既にインストールされています。スキップします。"

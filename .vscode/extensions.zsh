@@ -6,8 +6,9 @@ dgeibi.alias-tool                  # Shell alias management and editing tool
 dsznajder.es7-react-js-snippets    # Useful snippets for React/Redux
 editorconfig.editorconfig          # EditorConfig support for consistent code style across projects
 foxundermoon.shell-format          # Formatter for shell scripts and dotenv files
-github.copilot                     # AI-powered code completion
-github.copilot-chat                # AI-powered coding assistance chat
+# github.copilot / github.copilot-chat は削除（2026-07）:
+#   現行の VS Code には Copilot が本体同梱されており、Marketplace からの
+#   個別インストールは失敗する。使う場合は VS Code 内の Copilot アイコンから有効化する。
 github.vscode-github-actions       # GitHub Actions workflow management and editing
 github.vscode-pull-request-github  # Manage GitHub PRs directly in VSCode
 ionutvmi.path-autocomplete         # File path autocompletion

@@ -23,7 +23,7 @@ fi
 # Node.js（最新のLTS）
 util::info "Node.jsをインストール中..."
 if ! brew list node &>/dev/null; then
-  brew install node
+  util::brew_mutate brew install node
 else
   util::info "Node.jsは既にインストールされています"
 fi
@@ -31,7 +31,7 @@ fi
 # Watchman（ファイル変更検知用）
 util::info "Watchmanをインストール中..."
 if ! brew list watchman &>/dev/null; then
-  brew install watchman
+  util::brew_mutate brew install watchman
 else
   util::info "Watchmanは既にインストールされています"
 fi
@@ -39,7 +39,7 @@ fi
 # CocoaPods（iOSアプリのライブラリ管理用）
 util::info "CocoaPodsをインストール中..."
 if ! util::has "pod"; then
-  brew install cocoapods
+  util::brew_mutate brew install cocoapods
 else
   util::info "CocoaPodsは既にインストールされています"
 fi
@@ -69,19 +69,18 @@ fi
 #----------------------------------------------------------
 util::info "Android Studioのセットアップ中..."
 if ! brew list --cask android-studio &>/dev/null; then
-  brew install --cask android-studio
+  util::brew_mutate brew install --cask android-studio
   util::info "Android Studioがインストールされました。初回起動時にSDKをインストールしてください。"
 else
   util::info "Android Studioは既にインストールされています"
-  if [[ ${FORCE} = 1 ]]; then
-    brew upgrade --cask android-studio || true
-  fi
+  # 注意: 自動upgradeは行わない（共有Macで権限エラーになる上、セットアップの責務外。
+  #        更新したいときは手動で: brew upgrade --cask android-studio）
 fi
 
 # adb などの platform-tools
 if ! util::has "adb"; then
   util::info "Android Platform Tools（adb）をインストール中..."
-  brew install --cask android-platform-tools
+  util::brew_mutate brew install --cask android-platform-tools
 fi
 
 # Android SDK の場所を確認
@@ -108,7 +107,7 @@ fi
 #----------------------------------------------------------
 util::info "JDK 17をインストール中..."
 if ! brew list openjdk@17 &>/dev/null; then
-  brew install openjdk@17
+  util::brew_mutate brew install openjdk@17
   util::info "OpenJDK 17がインストールされました。システムに認識させるには以下を手動実行してください："
   util::info "  sudo ln -sfn $(brew --prefix)/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk"
   if ! grep -q "openjdk@17/bin" "${HOME}/.zshrc"; then

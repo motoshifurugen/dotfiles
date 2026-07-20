@@ -79,14 +79,46 @@ casks=(
     font-fira-code-nerd-font # Another programming font
 )
 
-brew upgrade || true  # Continue even if upgrade fails
+# Homebrew権限プリフライト
+# 会社Mac等で /opt/homebrew が別ユーザー所有だと変更系brewが全て失敗するため、
+# 書き込み不可の場合は新規インストールのみ諦め、警告を1回だけ出す。
+BREW_MUTABLE=1
+if ! util::brew_writable; then
+    BREW_MUTABLE=""
+    util::warning "Homebrew ($(brew --prefix)) が現在のユーザーで書き込めません。"
+    util::warning "パッケージの新規インストール・更新をスキップします（インストール済みのものはそのまま使えます）。"
+    util::warning "解消するには管理者権限で以下を実行してから再実行してください:"
+    util::warning "  sudo chown -R $(whoami) $(brew --prefix)"
+fi
 
+# 注意: 一括 `brew upgrade` は行わない。
+#   - インストール済みパッケージの更新はセットアップの責務外（必要なら手動で brew upgrade）
+#   - 共有Macでは権限エラーの壁になる／実行時間も大幅に伸びる
+
+skipped_formulas=()
 for formula in "${formulas[@]}"; do
-    brew install "${formula}" || util::info "${formula}のインストールに失敗しました。続行します..."
+    if brew list --formula "${formula}" &>/dev/null; then
+        util::info "${formula} は既にインストールされています。スキップします。"
+    elif [[ -n "${BREW_MUTABLE}" ]]; then
+        brew install "${formula}" || util::info "${formula}のインストールに失敗しました。続行します..."
+    else
+        skipped_formulas+=("${formula}")
+    fi
 done
 
 for cask in "${casks[@]}"; do
-    brew install --cask "${cask}" || util::info "${cask}のインストールに失敗しました。続行します..."
+    if brew list --cask "${cask}" &>/dev/null; then
+        util::info "${cask} は既にインストールされています。スキップします。"
+    elif [[ -n "${BREW_MUTABLE}" ]]; then
+        brew install --cask "${cask}" || util::info "${cask}のインストールに失敗しました。続行します..."
+    else
+        skipped_formulas+=("${cask}")
+    fi
 done
+
+if [[ ${#skipped_formulas[@]} -gt 0 ]]; then
+    util::warning "権限不足のため未インストール: ${skipped_formulas[*]}"
+    util::warning "上記の chown 実行後に再度 ./setup/setup.zsh を実行してください。"
+fi
 
 util::info "Brewのセットアップが完了しました！\n"
